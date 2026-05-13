@@ -1,8 +1,11 @@
+# pyrefly: ignore [missing-import]
 from automation.browser import start_browser, attach_browser
 from automation.login_workplaze import login_workplaze
-from automation.org_structure import encode_forms
+from automation.org_structure import OrganizationStructurePage
+from automation.func_auth import FunctionAuthorizationPage
 import os
 from dotenv import load_dotenv
+# pyrefly: ignore [missing-import]
 from selenium.webdriver.common.by import By
 
 def main():
@@ -16,7 +19,6 @@ def main():
     driver.get(settings_url)
 
     # Check if we are redirected to the login page
-    # If the 'userName' field exists, it means we need to log in
     try:
         if driver.find_elements(By.ID, "userName"):
             print("Session expired or not found. Logging in...")
@@ -26,8 +28,16 @@ def main():
     except Exception:
         print("Already logged in. Proceeding to encoding.")
 
-    # Now run the form encoding
-    encode_forms(driver)
+    # --- OOP Form Automation ---
+    
+    # Initialize the specific page object
+    func_auth_page = FunctionAuthorizationPage(driver)
+    
+    # 1. Navigate to the page (this uses the BasePage logic)
+    func_auth_page.navigate_to_page()
+    
+    # 2. Perform page-specific actionsq    
+    # --- End of OOP Automation ---
     
     input("Form encoding complete. Press Enter to close...")
     driver.quit()
